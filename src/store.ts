@@ -11,6 +11,7 @@ export interface Store {
   list(): Item[]
   add(raw: string): AddResult
   toggle(id: number): void
+  remove(id: number): void
   reset(): void
   close(): void
 }
@@ -38,6 +39,9 @@ export function openStore(path: string): Store {
     },
     toggle(id) {
       db.prepare("UPDATE items SET done = 1 - done WHERE id = ?").run(id)
+    },
+    remove(id) {
+      db.prepare("DELETE FROM items WHERE id = ?").run(id)
     },
     reset() {
       db.exec("DELETE FROM items")

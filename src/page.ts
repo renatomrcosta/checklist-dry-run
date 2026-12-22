@@ -32,5 +32,5 @@ ${
 
 function renderItem(item: Item) {
   const label = item.done ? `Mark "${item.text}" not done` : `Mark "${item.text}" done`
-  return html`<li data-done="${item.done ? "true" : "false"}"><form method="post" action="/items/${item.id}/toggle"><button type="submit" aria-label="${label}">${item.done ? "☑" : "☐"}</button></form> <span class="text">${item.done ? html`<s>${item.text}</s>` : item.text}</span></li>`
+  return html`<li data-done="${item.done ? "true" : "false"}"><form method="post" action="/items/${item.id}/toggle"><button type="submit" aria-label="${label}">${item.done ? "☑" : "☐"}</button></form> <span class="text">${item.done ? html`<s>${item.text}</s>` : item.text}</span> <form method="post" action="/items/${item.id}/delete"><button type="submit" aria-label='Delete "${item.text}"'>Delete</button></form></li>`
 }

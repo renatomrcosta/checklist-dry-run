@@ -62,3 +62,14 @@ test("toggle flips done and back", () => {
   expect(store.list().map((item) => item.done)).toEqual([false])
   store.close()
 })
+
+test("remove deletes only that item", () => {
+  const store = openStore(":memory:")
+  store.add("a")
+  const b = store.add("b")
+  store.add("c")
+  if (!b.ok) throw new Error("add failed")
+  store.remove(b.item.id)
+  expect(store.list().map((item) => item.text)).toEqual(["a", "c"])
+  store.close()
+})
