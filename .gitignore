@@ -1,0 +1,4 @@
+.env
+.worktrees/
+.amp/in/
+.DS_Store

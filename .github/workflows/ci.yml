@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new push replaces an older run on the same PR; runs on main always finish.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Stack setup (setup-node, setup-java, caches, ...) goes here, added by the walking skeleton.
+
+      - name: Check
+        run: make check
+
+      - name: No acceptance check loses its test
+        if: github.event_name == 'pull_request'
+        run: make spec-parity BASE=origin/${{ github.base_ref }}
+
+      - name: Acceptance
+        run: make acceptance
