@@ -20,6 +20,11 @@ test("AC-9 add, tick and delete work without JavaScript", async ({ page }) => {
   await page.getByRole("button", { name: 'Mark "x" done' }).click()
   await expect(page.locator("li").nth(0)).toHaveAttribute("data-done", "true")
   await expect(page.locator("li").nth(0).locator("s")).toHaveCount(1)
+  await expect(page.locator("li .text")).toHaveText(["x", "y"])
+
+  await page.getByRole("button", { name: 'Mark "x" not done' }).click()
+  await expect(page.locator("li").nth(0)).toHaveAttribute("data-done", "false")
+  await expect(page.locator("li").nth(0).locator("s")).toHaveCount(0)
 
   await page.getByRole("button", { name: 'Delete "y"' }).click()
   await expect(page.locator("li .text")).toHaveText(["x"])
