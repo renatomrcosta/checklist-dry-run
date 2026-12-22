@@ -7,6 +7,14 @@ export function createApp(store: Store, options: { allowTestReset: boolean }): H
 
   app.get("/", (c) => c.html(renderPage(store.list())))
 
+  app.post("/items", async (c) => {
+    const body = await c.req.parseBody()
+    const text = typeof body.text === "string" ? body.text : ""
+    const result = store.add(text)
+    if (result.ok) return c.redirect("/", 303)
+    return c.html(renderPage(store.list(), result.error), 400)
+  })
+
   if (options.allowTestReset) {
     app.post("/test/reset", (c) => {
       store.reset()
