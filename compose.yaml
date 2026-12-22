@@ -4,6 +4,13 @@ services:
     env_file:
       - path: .env
         required: false
+    environment:
+      ALLOW_TEST_RESET: "${ALLOW_TEST_RESET:-0}"
     ports:
       - "${APP_PORT:-8080}:8080"
+    volumes:
+      - "checklist-data:/data"
     restart: unless-stopped
+
+volumes:
+  checklist-data: {}
