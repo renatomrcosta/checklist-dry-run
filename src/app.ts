@@ -15,6 +15,12 @@ export function createApp(store: Store, options: { allowTestReset: boolean }): H
     return c.html(renderPage(store.list(), result.error), 400)
   })
 
+  app.post("/items/:id/toggle", (c) => {
+    const id = Number(c.req.param("id"))
+    if (Number.isInteger(id)) store.toggle(id)
+    return c.redirect("/", 303)
+  })
+
   if (options.allowTestReset) {
     app.post("/test/reset", (c) => {
       store.reset()

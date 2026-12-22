@@ -10,6 +10,7 @@ export type AddResult = { ok: true; item: Item } | { ok: false; error: string }
 export interface Store {
   list(): Item[]
   add(raw: string): AddResult
+  toggle(id: number): void
   reset(): void
   close(): void
 }
@@ -34,6 +35,9 @@ export function openStore(path: string): Store {
       if (text.length > 200) return { ok: false, error: TOO_LONG_ERROR }
       const result = db.prepare("INSERT INTO items (text, done) VALUES (?, 0)").run(text)
       return { ok: true, item: { id: Number(result.lastInsertRowid), text, done: false } }
+    },
+    toggle(id) {
+      db.prepare("UPDATE items SET done = 1 - done WHERE id = ?").run(id)
     },
     reset() {
       db.exec("DELETE FROM items")
