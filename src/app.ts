@@ -21,6 +21,12 @@ export function createApp(store: Store, options: { allowTestReset: boolean }): H
     return c.redirect("/", 303)
   })
 
+  app.post("/items/:id/delete", (c) => {
+    const id = Number(c.req.param("id"))
+    if (Number.isInteger(id)) store.remove(id)
+    return c.redirect("/", 303)
+  })
+
   if (options.allowTestReset) {
     app.post("/test/reset", (c) => {
       store.reset()
