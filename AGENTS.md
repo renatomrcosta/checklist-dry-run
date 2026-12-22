@@ -25,4 +25,4 @@ Every action goes through the `Makefile`; run `make` to list targets. CI calls t
 
 ## Code layout
 
-<Filled in by the walking-skeleton issue: modules, where logic and tests go, naming.>
+`src/store.ts` owns storage and item rules (unit-tested in `tests/` with an in-memory store); `src/page.ts` renders HTML with `hono/html`; `src/app.ts` holds routes, every action is a form POST that redirects to `/` with 303; `src/server.ts` wires env vars. Browser tests live in `acceptance/`, each `beforeEach` calls `resetList`.
