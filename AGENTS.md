@@ -1,11 +1,11 @@
-# <Project name>
+# checklist-dry-run
 
-<One sentence from docs/spec.md.>
+A one-page personal checklist, built to run the spec → slice → build-loop workflow end to end once.
 
 ## Where things are decided
 
 - **Spec:** `docs/spec.md` is the source of truth. Acceptance checks have permanent IDs (`AC-n`). Only a spec thread edits it, through `write-spec`; builders never do.
-- **Work items:** Linear team `XUN`, project `<project name>`. Each issue's Agent notes hold the files, interfaces and expected values to use.
+- **Work items:** Linear team `XUN`, project `checklist-dry-run`. Each issue's Agent notes hold the files, interfaces and expected values to use.
 
 ## Build and test
 
