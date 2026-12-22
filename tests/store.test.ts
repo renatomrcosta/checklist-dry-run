@@ -50,3 +50,15 @@ test("add keeps insertion order", () => {
   expect(store.list().map((item) => item.text)).toEqual(["a", "b", "c"])
   store.close()
 })
+
+test("toggle flips done and back", () => {
+  const store = openStore(":memory:")
+  const result = store.add("a")
+  if (!result.ok) throw new Error("add failed")
+  const id = result.item.id
+  store.toggle(id)
+  expect(store.list().map((item) => item.done)).toEqual([true])
+  store.toggle(id)
+  expect(store.list().map((item) => item.done)).toEqual([false])
+  store.close()
+})
