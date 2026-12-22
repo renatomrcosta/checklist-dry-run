@@ -18,6 +18,7 @@ li[data-done="true"] .text { text-decoration: line-through; color: #666; }
 </head>
 <body>
 <h1>Checklist</h1>
+<form method="post" action="/items"><input name="text" aria-label="New item" autofocus autocomplete="off"><button type="submit">Add</button></form>
 ${error ? html`<p role="alert">${error}</p>` : ""}
 ${
   items.length === 0
