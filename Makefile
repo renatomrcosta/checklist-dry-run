@@ -1,8 +1,9 @@
 # Every action goes through this Makefile; CI calls the same targets.
-# The walking-skeleton issue replaces the placeholder recipes with the project's stack.
 
 APP_PORT ?= 8080
 export APP_PORT
+ACCEPTANCE_PROJECT ?= checklist-acceptance
+ACCEPTANCE_PORT ?= 8181
 
 .DEFAULT_GOAL := help
 .PHONY: help setup check lint test acceptance run docker-build up down spec-parity
@@ -10,21 +11,30 @@ export APP_PORT
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
 
-setup: ## First-time local setup: create .env from .env.example
+setup: ## First-time local setup: create .env, install dependencies and the test browser
 	@test -f .env || cp .env.example .env
+	npm ci
+	npx playwright install chromium
+
+node_modules: package.json package-lock.json
+	npm ci
+	touch node_modules
 
 check: spec-parity lint test ## What CI runs on every PR; must pass before a PR
 
-lint: ## Static checks (placeholder until the walking skeleton)
-	@echo "lint: not set up yet"
+lint: node_modules ## Type checks
+	npm run lint
 
-test: ## Unit and integration tests (placeholder until the walking skeleton)
-	@echo "test: not set up yet"
+test: node_modules ## Unit tests
+	npm test
 
-acceptance: ## Start the stack in Docker and run the acceptance tests against it
-	@docker compose up -d --build --wait; status=0; \
-	  ACCEPTANCE_URL=http://localhost:$(APP_PORT) ./scripts/acceptance.sh || status=$$?; \
-	  docker compose down; exit $$status
+acceptance: node_modules ## Start the stack in Docker and run the acceptance tests against it
+	@docker compose -p $(ACCEPTANCE_PROJECT) down -v
+	@ALLOW_TEST_RESET=1 APP_PORT=$(ACCEPTANCE_PORT) docker compose -p $(ACCEPTANCE_PROJECT) up -d --build --wait; status=$$?; \
+	  if [ $$status -eq 0 ]; then \
+	    ALLOW_TEST_RESET=1 APP_PORT=$(ACCEPTANCE_PORT) ACCEPTANCE_PROJECT=$(ACCEPTANCE_PROJECT) ACCEPTANCE_URL=http://localhost:$(ACCEPTANCE_PORT) ./scripts/acceptance.sh || status=$$?; \
+	  fi; \
+	  docker compose -p $(ACCEPTANCE_PROJECT) down -v; exit $$status
 
 run: up ## Run the tool locally (in Docker)
 
